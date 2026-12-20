@@ -1,10 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Boucles trail depuis la maison" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Boucles trail dans les Avenues" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Grand tour Black Mountain et Rudys Flat</name><desc>Départ les Avenues, Salt Lake City. Données © OpenStreetMap contributors (ODbL).</desc></metadata>
+  <wpt lat="40.7845329" lon="-111.8702104"><name>Départ</name></wpt>
   <trk>
     <name>Grand tour Black Mountain et Rudys Flat</name>
     <desc>La grande sortie : Twin Peaks, Uncle Effer et Black Mountain, descente par Smuggler's Gap, remontée par le connecteur Rudy's jusqu'à la crête du Grandview Peak Trail, Tower Connector jusqu'à Meridian Peak, puis Hell Canyon et le Shoreline autour de City Creek.</desc>
     <trkseg>
+      <trkpt lat="40.784349" lon="-111.870131"><ele>1498.1</ele></trkpt>
+      <trkpt lat="40.784394" lon="-111.869796"><ele>1499.8</ele></trkpt>
+      <trkpt lat="40.784439" lon="-111.869461"><ele>1503.0</ele></trkpt>
+      <trkpt lat="40.784484" lon="-111.869126"><ele>1505.5</ele></trkpt>
+      <trkpt lat="40.784525" lon="-111.868811"><ele>1509.1</ele></trkpt>
+      <trkpt lat="40.784548" lon="-111.868663"><ele>1510.6</ele></trkpt>
+      <trkpt lat="40.784576" lon="-111.868566"><ele>1512.0</ele></trkpt>
+      <trkpt lat="40.784610" lon="-111.868484"><ele>1513.0</ele></trkpt>
+      <trkpt lat="40.784648" lon="-111.868417"><ele>1513.8</ele></trkpt>
+      <trkpt lat="40.784724" lon="-111.868326"><ele>1515.3</ele></trkpt>
+      <trkpt lat="40.784811" lon="-111.868249"><ele>1516.4</ele></trkpt>
+      <trkpt lat="40.785091" lon="-111.868033"><ele>1520.3</ele></trkpt>
+      <trkpt lat="40.785229" lon="-111.867905"><ele>1523.3</ele></trkpt>
+      <trkpt lat="40.785286" lon="-111.867825"><ele>1525.3</ele></trkpt>
+      <trkpt lat="40.785344" lon="-111.867725"><ele>1526.3</ele></trkpt>
+      <trkpt lat="40.785502" lon="-111.867427"><ele>1531.4</ele></trkpt>
+      <trkpt lat="40.785660" lon="-111.867130"><ele>1534.6</ele></trkpt>
+      <trkpt lat="40.785729" lon="-111.867220"><ele>1535.6</ele></trkpt>
+      <trkpt lat="40.785781" lon="-111.867306"><ele>1536.4</ele></trkpt>
+      <trkpt lat="40.785814" lon="-111.867269"><ele>1536.6</ele></trkpt>
+      <trkpt lat="40.785829" lon="-111.867256"><ele>1536.9</ele></trkpt>
+      <trkpt lat="40.785817" lon="-111.867229"><ele>1536.8</ele></trkpt>
+      <trkpt lat="40.785782" lon="-111.867130"><ele>1536.3</ele></trkpt>
+      <trkpt lat="40.785780" lon="-111.867083"><ele>1536.8</ele></trkpt>
+      <trkpt lat="40.785786" lon="-111.867048"><ele>1537.3</ele></trkpt>
+      <trkpt lat="40.785815" lon="-111.866989"><ele>1538.2</ele></trkpt>
+      <trkpt lat="40.785854" lon="-111.866844"><ele>1539.5</ele></trkpt>
+      <trkpt lat="40.785873" lon="-111.866629"><ele>1540.6</ele></trkpt>
       <trkpt lat="40.785871" lon="-111.866173"><ele>1544.0</ele></trkpt>
       <trkpt lat="40.785870" lon="-111.865718"><ele>1546.5</ele></trkpt>
       <trkpt lat="40.785872" lon="-111.865292"><ele>1548.7</ele></trkpt>
@@ -3378,6 +3407,29 @@
       <trkpt lat="40.781998" lon="-111.874488"><ele>1450.4</ele></trkpt>
       <trkpt lat="40.781998" lon="-111.874457"><ele>1450.5</ele></trkpt>
       <trkpt lat="40.781997" lon="-111.874025"><ele>1453.3</ele></trkpt>
+      <trkpt lat="40.781996" lon="-111.873592"><ele>1454.8</ele></trkpt>
+      <trkpt lat="40.781995" lon="-111.873160"><ele>1456.0</ele></trkpt>
+      <trkpt lat="40.781995" lon="-111.873129"><ele>1456.0</ele></trkpt>
+      <trkpt lat="40.781995" lon="-111.873059"><ele>1455.6</ele></trkpt>
+      <trkpt lat="40.781995" lon="-111.872984"><ele>1455.4</ele></trkpt>
+      <trkpt lat="40.781995" lon="-111.872952"><ele>1455.4</ele></trkpt>
+      <trkpt lat="40.782308" lon="-111.872951"><ele>1459.7</ele></trkpt>
+      <trkpt lat="40.782622" lon="-111.872951"><ele>1463.8</ele></trkpt>
+      <trkpt lat="40.782936" lon="-111.872951"><ele>1467.4</ele></trkpt>
+      <trkpt lat="40.783002" lon="-111.872952"><ele>1467.7</ele></trkpt>
+      <trkpt lat="40.783065" lon="-111.872951"><ele>1468.2</ele></trkpt>
+      <trkpt lat="40.783400" lon="-111.872953"><ele>1473.6</ele></trkpt>
+      <trkpt lat="40.783735" lon="-111.872955"><ele>1479.7</ele></trkpt>
+      <trkpt lat="40.784070" lon="-111.872957"><ele>1485.4</ele></trkpt>
+      <trkpt lat="40.784140" lon="-111.872954"><ele>1486.2</ele></trkpt>
+      <trkpt lat="40.784139" lon="-111.872490"><ele>1488.3</ele></trkpt>
+      <trkpt lat="40.784138" lon="-111.872027"><ele>1489.2</ele></trkpt>
+      <trkpt lat="40.784137" lon="-111.871563"><ele>1490.5</ele></trkpt>
+      <trkpt lat="40.784186" lon="-111.871256"><ele>1491.6</ele></trkpt>
+      <trkpt lat="40.784235" lon="-111.870950"><ele>1492.7</ele></trkpt>
+      <trkpt lat="40.784281" lon="-111.870610"><ele>1494.6</ele></trkpt>
+      <trkpt lat="40.784328" lon="-111.870270"><ele>1497.5</ele></trkpt>
+      <trkpt lat="40.784349" lon="-111.870131"><ele>1498.1</ele></trkpt>
     </trkseg>
   </trk>
 </gpx>
