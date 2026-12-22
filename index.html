@@ -722,6 +722,7 @@ select{font:600 14px Overpass,sans-serif;color:var(--ink);background:var(--panel
 .meta b{color:var(--ink);font-weight:600;white-space:nowrap}
 .dl{grid-column:2/4;display:none;gap:8px;flex-wrap:wrap;margin-top:6px}
 .item[aria-current=true] .dl{display:flex}
+.dir{grid-column:2/4;display:none;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-top:6px;font-size:14px;color:var(--mute)}.dir b{color:var(--ink);font-weight:600}.dir svg{width:18px;height:18px;flex:none}.item[aria-current=true] .dir{display:flex}
 .item p{grid-column:2/4;margin:4px 0 0;font-size:14px;display:none}
 .item[aria-current=true] p{display:block}
 .item .meta.full,.item details{display:none}.item[aria-current=true] .meta.full{display:flex}.item[aria-current=true] details{display:block}
@@ -734,7 +735,7 @@ select{font:600 14px Overpass,sans-serif;color:var(--ink);background:var(--panel
 
 main{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #map{background:#efeadb}
-#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(92vw,520px);z-index:3000;box-shadow:0 6px 24px #0005;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(92vw,520px);z-index:3000;box-shadow:0 6px 24px #0005;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px}
 dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius:14px;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 10px 40px #0006}dialog::backdrop{background:#0008}.pbox{padding:20px 22px}
 .pbox h2{margin:0 0 8px;font-size:22px}.pbox ol{padding-left:20px;margin:8px 0}.pbox li{margin:4px 0}.pbox a{color:var(--route)}.pact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pact .btn{color:var(--bg)}.pact .btn.ghost{color:var(--ink)}
 #prof{background:var(--panel);border-top:1px solid var(--line);padding:10px 16px 8px;height:150px;position:relative}
@@ -852,7 +853,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const f1=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const fd=km=>unit==='km'?f1(km)+' km':f1(km*0.621371)+' mi';
 const fe=m=>unit==='km'?Math.round(m).toLocaleString('fr-FR')+' m':Math.round(m*3.28084).toLocaleString('fr-FR')+' ft';
-const save=()=>{try{localStorage.setItem('trail-prefs',JSON.stringify({unit,pace,sort:$('sort').value,sel,flt}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('trail-prefs',JSON.stringify({unit,pace,sort:$('sort').value,sel,flt,rev:[...rev]}))}catch(e){}};
+/* sens de parcours : rev contient les boucles inversées. turn() retourne le tracé, tout le reste s'en déduit */
+const rev=new Set((Array.isArray(store.rev)?store.rev:[]).filter(id=>TRAILS.some(t=>t.id===id)));
+const turn=t=>{t.pts.reverse();t.via.reverse();[t.up,t.down]=[t.down,t.up]};
+TRAILS.forEach(t=>{if(rev.has(t.id))turn(t)});
+const tname=t=>t.name+(rev.has(t.id)?' (sens inverse)':'');
+/* horaire ou antihoraire, vu sur la carte : signe de l'aire du tracé */
+const clock=t=>t.pts.reduce((a,p,i)=>{const q=t.pts[(i+1)%t.pts.length],o=t.pts[0];return a+(p[1]-o[1])*(q[0]-o[0])-(q[1]-o[1])*(p[0]-o[0])},0)<0?'horaire':'antihoraire';
 const OPEN=TRAILS.filter(t=>t.access!=='closed');
 const mqS=matchMedia('(max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px)'),mqF=matchMedia('(max-height:500px) and (orientation:landscape)');
 const stack=()=>mqS.matches,phone=()=>mqS.matches||mqF.matches;/* stack : téléphone droit ; phone : droit ou couché */
@@ -954,10 +962,11 @@ function placeBadges(){bdPts=[];if(sel)return;const z=map.getSize(),hp=HOME&&map
 
 const card=t=>{const on=t.id===sel,shut=t.access==='closed';return `<li class="item${shut?' closed':''}" data-id="${t.id}" aria-current="${on}">
     <span class="sw" style="background:${t.color}"></span><h2><button class="nm" aria-expanded="${on}">${esc(t.name)}</button></h2><span class="km">${fd(t.km)}</span>
-    <div class="meta"><span>D+ <b>${fe(t.up)}</b></span><span>Durée <b>≈ ${fh(t)}</b></span></div>${accTag(t)}
+    <div class="meta"><span>D+ <b>${fe(t.up)}</b></span><span>Durée <b>≈ ${fh(t)}</b></span>${rev.has(t.id)?'<span>Sens inversé</span>':''}</div>${accTag(t)}
     <div class="dl">${shut?`<span class="lbl">Téléchargement désactivé : la trace passe par une zone fermée. Elle reviendra à la fin des travaux.</span>`:`<button class="btn" data-gpx="${t.id}">Télécharger le GPX</button><button class="btn ghost" data-send="polar" data-id="${t.id}" aria-label="Envoyer vers Polar Flow">Polar Flow</button><button class="btn ghost" data-send="komoot" data-id="${t.id}" aria-label="Envoyer vers Komoot">Komoot</button>${APP?`<button class="btn ghost" data-send="autre" data-id="${t.id}">Partager</button>`:''}`}<button class="btn ghost onlybig" data-fit="${t.id}">Centrer la carte</button></div>
+    <div class="dir"><span>Sens <b>${clock(t)}</b></span><button class="btn ghost" data-flip="${t.id}" aria-label="Inverser le sens de la boucle, actuellement ${clock(t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Inverser le sens</button></div>
     <div class="meta full"><span>Pente max <b>${t.slope} %</b></span><span>Point haut <b>${fe(t.max)}</b></span><span>Sentier <b>${t.trail} %</b></span></div>
-    <p>${esc(t.desc)}${t.note?`<br><b>Accès :</b> ${esc(t.note)}`:''}</p>
+    <p>${rev.has(t.id)?'<b>Sens inversé :</b> la description se lit de la fin vers le début.<br>':''}${esc(t.desc)}${t.note?`<br><b>Accès :</b> ${esc(t.note)}`:''}</p>
     <details><summary>Sentiers empruntés</summary><p>${t.via.map(esc).join(' · ')}</p></details></li>`};
 function render(){
   const [k,dir]=$('sort').value.split('-'),V=k==='h'?t=>t.km+t.up/100:t=>t[k];
@@ -1028,7 +1037,7 @@ svg.addEventListener('pointermove',pick);svg.addEventListener('pointerdown',pick
 svg.addEventListener('blur',()=>cursor(null));
 svg.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k||!PX)return;e.preventDefault();const n=PX.d.length;let i=curI==null?(k>0?0:n-1):curI;const d0=PX.d[i];do i+=k;while(i>0&&i<n-1&&Math.abs(PX.d[i]-d0)<.1);cursor(Math.max(0,Math.min(n-1,i)))});
 const profRO=new ResizeObserver(drawProf);profRO.observe(svg);
-function trk(t){return `  <trk>\n    <name>${esc(t.name)}</name>\n    <desc>${esc(t.desc+(t.access==='weekend'?' ACCÈS : week-end et jours fériés seulement jusqu\'en '+CLOSED_UNTIL+'.':''))}</desc>\n    <trkseg>\n${t.pts.map(p=>`      <trkpt lat="${p[0]}" lon="${p[1]}"><ele>${p[2]}</ele></trkpt>`).join('\n')}\n    </trkseg>\n  </trk>\n`}
+function trk(t){return `  <trk>\n    <name>${esc(tname(t))}</name>\n    <desc>${esc((rev.has(t.id)?'Trace dans le sens inverse de cette description. ':'')+t.desc+(t.access==='weekend'?' ACCÈS : week-end et jours fériés seulement jusqu\'en '+CLOSED_UNTIL+'.':''))}</desc>\n    <trkseg>\n${t.pts.map(p=>`      <trkpt lat="${p[0]}" lon="${p[1]}"><ele>${p[2]}</ele></trkpt>`).join('\n')}\n    </trkseg>\n  </trk>\n`}
 function gpx(list,name){return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Boucles trail dans les Avenues" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>${esc(name)}</name><desc>Départ les Avenues, Salt Lake City. Données © OpenStreetMap contributors (ODbL).</desc></metadata>\n${HOME?`  <wpt lat="${HOME[0]}" lon="${HOME[1]}"><name>Départ</name></wpt>\n`:''}${list.map(trk).join('')}</gpx>\n`}
 const inClaude=!!(window.claude&&claude.use);let dlNS=null;
 const dlP=inClaude?claude.use('downloads').then(n=>(dlNS=n)).catch(()=>null):Promise.resolve(null);
@@ -1069,19 +1078,25 @@ if(APP)Object.assign(SEND.komoot,{pkg:'de.komoot.android',steps:["Ouvrez l'app <
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 $('list').addEventListener('click',e=>{
   const g=e.target.closest('[data-gpx]'),f=e.target.closest('[data-fit]'),it=e.target.closest('.item');
-  if(g){const t=TRAILS.find(x=>x.id===g.dataset.gpx),b=slug(t.name);deliver([{name:b+'.gpx',text:gpx([t],t.name)}],b).then(r=>toast(r.ok?where(r):FAIL[r.code],r.ok?8000:9000));return}
+  if(g){const t=TRAILS.find(x=>x.id===g.dataset.gpx),b=slug(tname(t));deliver([{name:b+'.gpx',text:gpx([t],tname(t))}],b).then(r=>toast(r.ok?where(r):FAIL[r.code],r.ok?8000:9000));return}
   const sd=e.target.closest('[data-send]');
-  if(sd){const t=TRAILS.find(x=>x.id===sd.dataset.id),S=SEND[sd.dataset.send],b=slug(t.name);
-    deliver([{name:b+'.gpx',text:gpx([t],t.name)}],b).then(r=>{if(!r.ok){toast(FAIL[r.code],9000);return}
+  if(sd){const t=TRAILS.find(x=>x.id===sd.dataset.id),S=SEND[sd.dataset.send],b=slug(tname(t));
+    deliver([{name:b+'.gpx',text:gpx([t],tname(t))}],b).then(r=>{if(!r.ok){toast(FAIL[r.code],9000);return}
     if(!S){APP.share(r.uri);return}
     if(APP&&S.pkg&&APP.openWith(r.uri,S.pkg))return;/* ouvert directement dans l'application ; sinon, marche à suivre */
     $('polar-t').textContent='Envoyer vers '+S.name;$('polar-f').textContent=where(r)+` Il reste à importer le GPX dans ${S.name} :`;
     $('polar-s').innerHTML=S.steps.map(x=>`<li>${x}</li>`).join('');$('polar-n').textContent=S.note;
     const o=$('polar-o');o.href=S.url;o.textContent='Ouvrir '+S.name;$('polar').showModal();$('polar-x').focus()});return}
+  const fl=e.target.closest('[data-flip]');if(fl){flip(fl.dataset.flip);return}
   if(f){fitSel();return}
   /* une fiche ouverte ne se referme que par son titre */
   if(it&&!e.target.closest('a,summary')){const id=it.dataset.id;if(id!==sel)select(id,true);else if(e.target.closest('.nm'))select(null)}
 });
+/* inverser une boucle : seule sa fiche est réécrite, la liste ne bouge pas */
+function flip(id){const t=TRAILS.find(x=>x.id===id);rev.has(id)?rev.delete(id):rev.add(id);turn(t);delete CUM[id];EK[id].reverse();lastI=null;save();
+  const el=document.querySelector(`.item[data-id="${id}"]`),op=el.querySelector('details').open;el.outerHTML=card(t);
+  const nw=document.querySelector(`.item[data-id="${id}"]`);nw.querySelector('details').open=op;nw.querySelector('[data-flip]').focus({preventScroll:true});
+  cursor(null);drawProf();decorate();placeLabels();track()}
 /* filtres : la boucle choisie reste choisie si elle est encore dans la liste */
 const refilter=()=>{render();if(sel&&!visible().some(t=>t.id===sel))select(null);else if(!sel)fitAll();save()};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(f==='today')today=!today;else{const n=+f[1];dur=dur===n?null:n}refilter()});
@@ -1094,7 +1109,7 @@ $('polar-x').onclick=()=>$('polar').close();$('polar').addEventListener('click',
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(!$('more').hidden){more(false);$('moreb').focus()}else if(document.body.classList.contains('big'))big(false)}});
 /* bouton retour d'Android : ferme ce qui est ouvert ; faux s'il n'y a rien à fermer */
 window.trailBack=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(!$('more').hidden)more(false);else if(document.body.classList.contains('big'))big(false);else if(sel)select(null);else return false;return true};
-$('all').onclick=()=>{const fs=inClaude?[...OPEN].sort((a,b)=>a.km-b.km).map((t,i)=>({name:String(i+1).padStart(2,'0')+'-'+slug(t.name)+'.gpx',text:gpx([t],t.name)})):[{name:'boucles-trail-avenues.gpx',text:gpx(OPEN,'Boucles trail dans les Avenues')}];
+$('all').onclick=()=>{const fs=inClaude?[...OPEN].sort((a,b)=>a.km-b.km).map((t,i)=>({name:String(i+1).padStart(2,'0')+'-'+slug(tname(t))+'.gpx',text:gpx([t],tname(t))})):[{name:'boucles-trail-avenues.gpx',text:gpx(OPEN,'Boucles trail dans les Avenues')}];
   deliver(fs,'boucles-trail-avenues').then(r=>toast(r.ok?where(r):FAIL[r.code],r.ok?8000:9000))};
 $('sort').onchange=()=>{render();save()};
 const setU=u=>{unit=u;$('u-km').setAttribute('aria-pressed',u==='km');$('u-mi').setAttribute('aria-pressed',u==='mi');render();drawProf();decorate();save()};
