@@ -720,6 +720,7 @@ select{font:600 14px Overpass,sans-serif;color:var(--ink);background:var(--panel
 .km{font-weight:800;font-size:20px;white-space:nowrap;text-align:right}
 .meta{grid-column:2/4;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:2px 14px}
 .meta b{color:var(--ink);font-weight:600;white-space:nowrap}
+.vivre{grid-column:2/4;display:none;align-items:center;justify-content:center;gap:9px;min-height:46px;margin-top:8px;border:0;border-radius:10px;background:var(--route);color:#fff;font:600 15.500px Overpass,sans-serif;cursor:pointer}.vivre svg{width:22px;height:22px}.vivre:hover{background:#b90e6c}.vivre[aria-busy=true]{opacity:.7;cursor:progress}.item[aria-current=true] .vivre{display:flex}
 .dl{grid-column:2/4;display:none;gap:8px;flex-wrap:wrap;margin-top:6px}
 .item[aria-current=true] .dl{display:flex}
 .dir{grid-column:2/4;display:none;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-top:6px;font-size:14px;color:var(--mute)}.dir b{color:var(--ink);font-weight:600}.dir svg{width:18px;height:18px;flex:none}.item[aria-current=true] .dir{display:flex}
@@ -774,7 +775,7 @@ dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius
 @media (max-height:500px) and (orientation:landscape){body{grid-template-columns:minmax(270px,42%) minmax(0,1fr)}aside{overflow-y:auto}header{padding:8px 12px 6px}h1{font-size:19px}.home{display:none}
  #side{overflow:visible;flex:none}.ctl{position:static}.item{scroll-margin:6px 0}#prof{height:88px;padding:4px 12px}#prof .fig{inset:24px 12px 2px}}
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px),(max-height:500px) and (orientation:landscape){.chips button,#more .opts button,.btn,.seg button,.bar select,.item summary{min-height:44px}
- .item .dl{grid-column:1/-1;gap:6px}.item .dl .btn{flex:1 1 auto;padding:0 8px;font-size:14px;justify-content:center;text-align:center}.item[aria-current=true] .dl:has([data-send=autre]){display:grid;grid-template-columns:1fr 1fr}
+ .item .dl,.item .vivre{grid-column:1/-1}.item .dl{gap:6px}.item .dl .btn{flex:1 1 auto;padding:0 8px;font-size:14px;justify-content:center;text-align:center}.item[aria-current=true] .dl:has([data-send=autre]){display:grid;grid-template-columns:1fr 1fr}
  #pname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pstat{white-space:nowrap;flex:none}.onlybig{display:none}#bigbtn{display:grid!important}
  body.big{overflow:hidden}body.big main{position:fixed;inset:0;height:auto!important;z-index:1000}}
 @media(max-width:359px){.chips button{padding:0 7px;font-size:12px}}
@@ -812,7 +813,7 @@ dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius
       <select id="pace"><option value="5">Marche rapide</option><option value="7">Trail tranquille</option><option value="9">Trail soutenu</option><option value="12">Trail rapide</option></select>
       <h3 id="h-unit">Unités</h3><div class="seg" role="group" aria-labelledby="h-unit"><button id="u-km" aria-pressed="true">km</button><button id="u-mi" aria-pressed="false">mi</button></div>
       <h3>Toutes les boucles ouvertes</h3><button class="btn ghost" id="all">Tout télécharger en un GPX</button>
-      <p style="margin:14px 0 0;font-size:13px;line-height:1.4">Carte : © OpenStreetMap, relief USGS. Photos de la vue 3D : contient des données Copernicus Sentinel modifiées (2023 et 2026).</p>
+      <p style="margin:14px 0 0;font-size:13px;line-height:1.4">Carte : © OpenStreetMap, relief USGS. Photos de la vue 3D : contient des données Copernicus Sentinel modifiées (2023 et 2026). « Vivre l’expérience » : three.js, arbres ez-tree, textures de roche et de terre Babylon.js Assets (CC BY 4.0, modifiées), écorces et asphalte Poly Haven et texturecan.</p>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filtres">
       <button data-f="today" aria-pressed="false">Ouvertes aujourd'hui</button>
@@ -867,7 +868,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const f1=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const fd=km=>unit==='km'?f1(km)+' km':f1(km*0.621371)+' mi';
 const fe=m=>unit==='km'?Math.round(m).toLocaleString('fr-FR')+' m':Math.round(m*3.28084).toLocaleString('fr-FR')+' ft';
-const save=()=>{try{localStorage.setItem('trail-prefs',JSON.stringify({unit,pace,sort:$('sort').value,sel,flt,rev:[...rev],fond:D3?D3.fond:store.fond}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('trail-prefs',JSON.stringify({unit,pace,sort:$('sort').value,sel,flt,rev:[...rev],fond:D3?D3.fond:store.fond,vivre:store.vivre}))}catch(e){}};
 /* sens de parcours : rev contient les boucles inversées. turn() retourne le tracé, tout le reste s'en déduit */
 const rev=new Set((Array.isArray(store.rev)?store.rev:[]).filter(id=>TRAILS.some(t=>t.id===id)));
 const turn=t=>{t.pts.reverse();t.via.reverse();[t.up,t.down]=[t.down,t.up]};
@@ -996,6 +997,7 @@ function placeBadges(){bdPts=[];if(sel)return;const z=map.getSize(),hp=HOME&&map
 const card=t=>{const on=t.id===sel,shut=t.access==='closed';return `<li class="item${shut?' closed':''}" data-id="${t.id}" aria-current="${on}">
     <span class="sw" style="background:${t.color}"></span><h2><button class="nm" aria-expanded="${on}">${esc(t.name)}</button></h2><span class="km">${fd(t.km)}</span>
     <div class="meta"><span>D+ <b>${fe(t.up)}</b></span><span>Durée <b>≈ ${fh(t)}</b></span>${rev.has(t.id)?'<span>Sens inversé</span>':''}</div>${accTag(t)}
+    <button class="vivre" data-vivre="${t.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20L15.500 7l-3.800 6.500L9 9.500z"/><circle cx="7" cy="5" r="1.600" fill="currentColor" stroke="none"/></svg>Vivre l’expérience</button>
     <div class="dl">${shut?`<span class="lbl">Téléchargement désactivé : la trace passe par une zone fermée. Elle reviendra à la fin des travaux.</span>`:`<button class="btn" data-gpx="${t.id}">Télécharger le GPX</button><button class="btn ghost" data-send="polar" data-id="${t.id}" aria-label="Envoyer vers Polar Flow">Polar Flow</button><button class="btn ghost" data-send="komoot" data-id="${t.id}" aria-label="Envoyer vers Komoot">Komoot</button>${APP?`<button class="btn ghost" data-send="autre" data-id="${t.id}">Partager</button>`:''}`}<button class="btn ghost onlybig" data-fit="${t.id}">Centrer la carte</button></div>
     <div class="dir"><span>Sens <b>${clock(t)}</b></span><button class="btn ghost" data-flip="${t.id}" aria-label="Inverser le sens de la boucle, actuellement ${clock(t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Inverser le sens</button></div>
     <div class="meta full"><span>Pente max <b>${t.slope} %</b></span><span>Point haut <b>${fe(t.max)}</b></span><span>Sentier <b>${t.trail} %</b></span></div>
@@ -1120,11 +1122,27 @@ $('list').addEventListener('click',e=>{
     $('polar-t').textContent='Envoyer vers '+S.name;$('polar-f').textContent=where(r)+` Il reste à importer le GPX dans ${S.name} :`;
     $('polar-s').innerHTML=S.steps.map(x=>`<li>${x}</li>`).join('');$('polar-n').textContent=S.note;
     const o=$('polar-o');o.href=S.url;o.textContent='Ouvrir '+S.name;$('polar').showModal();$('polar-x').focus()});return}
+  const vv=e.target.closest('[data-vivre]');if(vv){vivre(vv.dataset.vivre,vv);return}
   const fl=e.target.closest('[data-flip]');if(fl){flip(fl.dataset.flip);return}
   if(f){fitSel();return}
   /* une fiche ouverte ne se referme que par son titre */
   if(it&&!e.target.closest('a,summary')){const id=it.dataset.id;if(id!==sel)select(id,true);else if(e.target.closest('.nm'))select(null)}
 });
+/* « Vivre l'expérience » : vue à la première personne, chargée à la demande depuis le dossier vivre/ (en ligne si la page est un simple fichier) */
+const VDIR=location.protocol==='file:'?'https://ataver.github.io/boucles-trail-carte/vivre/':'vivre/';let vCode=null;
+const vLoad=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('réseau'))};document.head.append(s)});
+async function vivre(id,b){const t=TRAILS.find(x=>x.id===id);if(b.getAttribute('aria-busy')==='true')return;
+  if(!window.DecompressionStream||!document.createElement('canvas').getContext('webgl2')){toast('Ce navigateur ne sait pas afficher cette vue. Mettez-le à jour, ou essayez avec Chrome.',9000);return}
+  b.setAttribute('aria-busy','true');const lb=b.lastChild,tx=lb.textContent;lb.textContent='Chargement…';
+  try{await(vCode=vCode||Promise.all(['donnees.js','vivre.js'].map(f=>vLoad(VDIR+f+'?v=e9cca5e5db').catch(()=>vLoad(VDIR+f)))))}
+  catch(e){vCode=null;toast('« Vivre l’expérience » a besoin d’une connexion. Vérifiez le réseau, puis réessayez.',9000);return}
+  finally{b.removeAttribute('aria-busy');lb.textContent=tx}
+  /* le bouton retour du téléphone ferme la vue */
+  let s=null,pushed=false;const back=()=>{pushed=false;if(s)s.fermer()};
+  if(!APP)try{history.pushState({vivre:1},'');pushed=true;addEventListener('popstate',back,{once:true})}catch(e){}
+  const done=p=>{store.vivre=p;save();removeEventListener('popstate',back);if(pushed){pushed=false;history.back()}};
+  s={fermer:()=>Vivre.session&&Vivre.session.fermer()};
+  Vivre.ouvrir({trail:t,nom:tname(t),km:t.km,base:VDIR,bounds:BOUNDS,vec:V,bati:BATI,r3:R3,photo:PHOTO,modele:MODELE,peaks:PEAKS,petit:phone(),prefs:store.vivre||{},fin:done,souci:m=>toast(m,9000)}).catch(e=>{console.error(e);toast('La vue n’a pas pu s’ouvrir sur cet appareil.',9000)})}
 /* inverser une boucle : seule sa fiche est réécrite, la liste ne bouge pas */
 function flip(id){const t=TRAILS.find(x=>x.id===id);rev.has(id)?rev.delete(id):rev.add(id);turn(t);delete CUM[id];EK[id].reverse();lastI=null;save();D3&&D3.stale();
   const el=document.querySelector(`.item[data-id="${id}"]`),op=el.querySelector('details').open;el.outerHTML=card(t);
@@ -1141,7 +1159,7 @@ $('list').addEventListener('focusin',e=>{const i=e.target.closest('.item');if(i&
 $('polar-x').onclick=()=>$('polar').close();$('polar').addEventListener('click',e=>{if(e.target.id==='polar')$('polar').close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(!$('more').hidden){more(false);$('moreb').focus()}else if(document.body.classList.contains('big'))big(false);else if(D3.on)D3.leave()}});
 /* bouton retour d'Android : ferme ce qui est ouvert ; faux s'il n'y a rien à fermer */
-window.trailBack=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(!$('more').hidden)more(false);else if(document.body.classList.contains('big'))big(false);else if(D3.on)D3.leave();else if(sel)select(null);else return false;return true};
+window.trailBack=()=>{if(window.Vivre&&Vivre.session){Vivre.session.fermer();return true}const d=document.querySelector('dialog[open]');if(d)d.close();else if(!$('more').hidden)more(false);else if(document.body.classList.contains('big'))big(false);else if(D3.on)D3.leave();else if(sel)select(null);else return false;return true};
 $('all').onclick=()=>{const fs=inClaude?[...OPEN].sort((a,b)=>a.km-b.km).map((t,i)=>({name:String(i+1).padStart(2,'0')+'-'+slug(tname(t))+'.gpx',text:gpx([t],tname(t))})):[{name:'boucles-trail-avenues.gpx',text:gpx(OPEN,'Boucles trail dans les Avenues')}];
   deliver(fs,'boucles-trail-avenues').then(r=>toast(r.ok?where(r):FAIL[r.code],r.ok?8000:9000))};
 $('sort').onchange=()=>{render();save()};
