@@ -1,6 +1,6 @@
 # Boucles trail dans les Avenues, Salt Lake City
 
-Carte interactive de boucles de trail au départ des Avenues, avec tri par distance ou dénivelé, profil altimétrique, sens de parcours, bouton « Ma position », vue 3D (plan, été ou hiver), « Vivre l'expérience » (la boucle à la première personne, en hiver, de jour ou de nuit avec la ville illuminée et les décorations de Noël, à la vitesse de votre choix) et un GPX par boucle ouverte (`gpx/`). Après une première visite, la page marche sans réseau, sauf « Vivre l'expérience ».
+Carte interactive de boucles de trail au départ des Avenues, avec tri par distance ou dénivelé, profil altimétrique, sens de parcours, bouton « Ma position », vue 3D (plan, été ou hiver), « Vivre l'expérience » (la boucle à la première personne, en hiver, de jour ou de nuit avec la ville illuminée et les décorations de Noël, avec une météo changeante et des animaux au bord du sentier, à la vitesse de votre choix) et un GPX par boucle ouverte (`gpx/`). Après une première visite, la page marche sans réseau, sauf « Vivre l'expérience ».
 
 Page en ligne : https://ataver.github.io/boucles-trail-carte/
 
