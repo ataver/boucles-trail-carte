@@ -8,4 +8,4 @@ Page en ligne : https://ataver.github.io/boucles-trail-carte/
 
 Ce dépôt ne contient que la version publiée. Toutes les boucles partent du même point et y reviennent ; ce sont de vraies boucles, qui ne se croisent pas.
 
-Sources et licences : tracés, sentiers et sommets © les contributeurs d'OpenStreetMap, sous licence ODbL ; altitudes et relevés laser USGS 3DEP (domaine public) ; alentours de la vue 3D : Terrain Tiles (Tilezen/Mapzen) ; photos de la vue 3D : contient des données Copernicus Sentinel modifiées (août 2026 et 1er février 2023) ; carte affichée avec Leaflet (BSD-2-Clause).
+Sources et licences : tracés, sentiers, sommets et bâtiments © les contributeurs d'OpenStreetMap, sous licence ODbL ; altitudes et relevés laser USGS 3DEP (domaine public) ; alentours de la vue 3D : Terrain Tiles (Tilezen/Mapzen) ; photos de la vue 3D : contient des données Copernicus Sentinel modifiées (août 2026 et 1er février 2023) ; carte affichée avec Leaflet (BSD-2-Clause).
