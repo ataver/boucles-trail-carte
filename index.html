@@ -1134,7 +1134,7 @@ const vLoad=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.
 async function vivre(id,b){const t=TRAILS.find(x=>x.id===id);if(b.getAttribute('aria-busy')==='true')return;
   if(!window.DecompressionStream||!document.createElement('canvas').getContext('webgl2')){toast('Ce navigateur ne sait pas afficher cette vue. Mettez-le à jour, ou essayez avec Chrome.',9000);return}
   b.setAttribute('aria-busy','true');const lb=b.lastChild,tx=lb.textContent;lb.textContent='Chargement…';
-  try{await(vCode=vCode||Promise.all(['donnees.js','vivre.js'].map(f=>vLoad(VDIR+f+'?v=e9cca5e5db').catch(()=>vLoad(VDIR+f)))))}
+  try{await(vCode=vCode||Promise.all(['donnees.js','vivre.js'].map(f=>vLoad(VDIR+f+'?v=2c321aa4ea').catch(()=>vLoad(VDIR+f)))))}
   catch(e){vCode=null;toast('« Vivre l’expérience » a besoin d’une connexion. Vérifiez le réseau, puis réessayez.',9000);return}
   finally{b.removeAttribute('aria-busy');lb.textContent=tx}
   /* le bouton retour du téléphone ferme la vue */
@@ -1142,7 +1142,7 @@ async function vivre(id,b){const t=TRAILS.find(x=>x.id===id);if(b.getAttribute('
   if(!APP)try{history.pushState({vivre:1},'');pushed=true;addEventListener('popstate',back,{once:true})}catch(e){}
   const done=p=>{store.vivre=p;save();removeEventListener('popstate',back);if(pushed){pushed=false;history.back()}};
   s={fermer:()=>Vivre.session&&Vivre.session.fermer()};
-  Vivre.ouvrir({trail:t,nom:tname(t),km:t.km,base:VDIR,bounds:BOUNDS,vec:V,bati:BATI,r3:R3,photo:PHOTO,modele:MODELE,peaks:PEAKS,petit:phone(),prefs:store.vivre||{},fin:done,souci:m=>toast(m,9000)}).catch(e=>{console.error(e);toast('La vue n’a pas pu s’ouvrir sur cet appareil.',9000)})}
+  Vivre.ouvrir({trail:t,nom:tname(t),km:t.km,base:VDIR,bounds:BOUNDS,vec:V,r3:R3,photo:PHOTO,modele:MODELE,peaks:PEAKS,petit:phone(),prefs:store.vivre||{},fin:done,souci:m=>toast(m,9000)}).catch(e=>{console.error(e);toast('La vue n’a pas pu s’ouvrir sur cet appareil.',9000)})}
 /* inverser une boucle : seule sa fiche est réécrite, la liste ne bouge pas */
 function flip(id){const t=TRAILS.find(x=>x.id===id);rev.has(id)?rev.delete(id):rev.add(id);turn(t);delete CUM[id];EK[id].reverse();lastI=null;save();D3&&D3.stale();
   const el=document.querySelector(`.item[data-id="${id}"]`),op=el.querySelector('details').open;el.outerHTML=card(t);
