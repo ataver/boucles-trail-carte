@@ -730,7 +730,7 @@ select{font:600 14px Overpass,sans-serif;color:var(--ink);background:var(--panel
 .item details{grid-column:2/4;font-size:14px}.item summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--mute);font-weight:600}.item summary::before{content:"+";width:16px;font-size:17px}.item details[open] summary::before{content:"–"}.item summary::-webkit-details-marker{display:none}.item details p{margin:0 0 6px;color:var(--mute)}
 .bdg{display:grid;place-items:center;border-radius:10px;border:2px solid #fff;color:#fff;font:700 12px/16px Overpass,system-ui,sans-serif;box-shadow:0 1px 4px #0006;cursor:pointer}
 .pop{display:grid;gap:4px;margin:0;font:14px/1.3 Overpass,system-ui,sans-serif}.pop b{font-size:13px}.pop button{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:600 14px Overpass,sans-serif;padding:0 10px;cursor:pointer;text-align:left}.pop i{width:12px;height:12px;border-radius:50%;flex:none}.pop em{font-style:normal;flex:1;min-width:0}.pop span{flex:none;white-space:nowrap}
-.pop{color:var(--ink)}.leaflet-container .leaflet-popup-content{margin:12px}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
+.pop i.plus{border-radius:0;background:linear-gradient(currentColor,currentColor) center/12px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 12px no-repeat}.pop{color:var(--ink)}.leaflet-container .leaflet-popup-content{margin:12px}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 14px Overpass,sans-serif;cursor:pointer;text-decoration:none}
 .btn.ghost{background:none;color:var(--ink)}
 
@@ -1030,7 +1030,7 @@ const card=t=>{const on=t.id===sel,shut=t.access==='closed';return `<li class="i
     <div class="meta"><span>D+ <b>${fe(t.up)}</b></span><span>Durée <b>≈ ${fh(t)}</b></span>${rev.has(t.id)?'<span>Sens inversé</span>':''}</div>${accTag(t)}
     <button class="vivre" data-vivre="${t.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20L15.500 7l-3.800 6.500L9 9.500z"/><circle cx="7" cy="5" r="1.600" fill="currentColor" stroke="none"/></svg>Vivre l’expérience</button>
     <div class="dl">${shut?`<span class="lbl">Téléchargement désactivé : la trace passe par une zone fermée. Il reviendra à la fin des travaux.</span>`:`<button class="btn" data-gpx="${t.id}">Télécharger le GPX</button><button class="btn ghost" data-send="polar" data-id="${t.id}" aria-label="Envoyer vers Polar Flow">Polar Flow</button><button class="btn ghost" data-send="komoot" data-id="${t.id}" aria-label="Envoyer vers Komoot">Komoot</button>${APP?`<button class="btn ghost" data-send="autre" data-id="${t.id}">Partager</button>`:''}`}<button class="btn ghost onlybig" data-fit="${t.id}">Centrer la carte</button></div>
-    ${t.mien?`<div class="mes"><button class="btn ghost" data-mes="edit">Modifier le tracé</button><button class="btn ghost" data-mes="nom">Renommer</button><button class="btn ghost" data-mes="sup">Supprimer</button></div>`:''}
+    ${t.mien?`<div class="mes"><button class="btn ghost" data-mes="edit">Modifier le tracé</button><button class="btn ghost" data-mes="nom">Renommer</button><button class="btn ghost" data-mes="sup">Supprimer</button></div>`:shut?'':`<div class="mes"><button class="btn ghost" data-mes="edit">Modifier le tracé</button></div>`}
     <div class="dir"><span>Sens <b>${way(t)}</b></span><button class="btn ghost" data-flip="${t.id}" aria-label="Inverser le sens, actuellement ${way(t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Inverser le sens</button></div>
     <div class="meta full"><span>Pente max <b>${t.slope} %</b></span><span>Point haut <b>${fe(t.max)}</b></span><span>Sentier <b>${t.trail} %</b></span></div>
     <p>${rev.has(t.id)&&!t.mien?'<b>Sens inversé :</b> la description se lit de la fin vers le début.<br>':''}${esc(t.desc)}${t.note?`<br><b>Accès :</b> ${esc(t.note)}`:''}</p>
@@ -1580,19 +1580,40 @@ function snap(la,lo,far){net();const {ne,S,T,x,y,d}=N,px=X(lo),py=Y(la),R=[null,
 /* points du tronçon e, de la distance f à la distance t */
 function along(e,f,t){const {S,x,y,d}=N,s=S[e],z=S[e+1]-1,ll=(X,Y)=>[Y/KY+S0,X/KX+W0],at=q=>{let i=s;while(i<z-1&&d[i+1]<q)i++;const g=(q-d[i])/((d[i+1]-d[i])||1);return ll(x[i]+(x[i+1]-x[i])*g,y[i]+(y[i+1]-y[i])*g)};
   const a=Math.min(f,t),b=Math.max(f,t),o=[at(a)];for(let i=s;i<=z;i++)if(d[i]>a+.01&&d[i]<b-.01)o.push(ll(x[i],y[i]));o.push(at(b));return f<=t?o:o.reverse()}
+/* file d'attente : rend toujours l'élément de plus petit coût */
+const heap=()=>{const Q=[],C=[];return{get n(){return Q.length},up(c,u){let i=Q.length;while(i){const h=i-1>>1;if(C[h]<=c)break;Q[i]=Q[h];C[i]=C[h];i=h}Q[i]=u;C[i]=c},
+  pop(){const u=Q[0],c=C[0],q=Q.pop(),v=C.pop(),n=Q.length;if(n){let i=0;for(;;){let k=2*i+1;if(k>=n)break;if(k+1<n&&C[k+1]<C[k])k++;if(C[k]>=v)break;Q[i]=Q[k];C[i]=C[k];i=k}Q[i]=q;C[i]=v}return[u,c]}}};
 /* plus court chemin (Dijkstra), chaque mètre coûtant plus ou moins selon la voie ; pen : tronçons déjà pris, à éviter */
-function path(a,b,pen){const {nk,A,B,deg,adj}=N,D=new Float64Array(nk).fill(1/0),F=new Int32Array(nk).fill(-1),Q=[],C=[],w=e=>cost(e)*(pen&&pen.has(e)?5:1);
-  const up=(c,u)=>{let i=Q.length;while(i){const h=i-1>>1;if(C[h]<=c)break;Q[i]=Q[h];C[i]=C[h];i=h}Q[i]=u;C[i]=c};
-  const pop=()=>{const u=Q[0],c=C[0],q=Q.pop(),v=C.pop(),n=Q.length;if(n){let i=0;for(;;){let k=2*i+1;if(k>=n)break;if(k+1<n&&C[k+1]<C[k])k++;if(C[k]>=v)break;Q[i]=Q[k];C[i]=C[k];i=k}Q[i]=q;C[i]=v}return[u,c]};
-  const la=N.len(a.e),lb=N.len(b.e),go=(u,c,e)=>{if(c<D[u]){D[u]=c;F[u]=e;up(c,u)}};let best=1/0,end=-1,bs=0;
+function path(a,b,pen){const {nk,A,B,deg,adj}=N,D=new Float64Array(nk).fill(1/0),F=new Int32Array(nk).fill(-1),H=heap(),w=e=>cost(e)*(pen&&pen.has(e)?5:1);
+  const la=N.len(a.e),lb=N.len(b.e),go=(u,c,e)=>{if(c<D[u]){D[u]=c;F[u]=e;H.up(c,u)}};let best=1/0,end=-1,bs=0;
   if(a.e===b.e)best=Math.abs(a.s-b.s)*w(a.e);
   go(A[a.e],a.s*w(a.e),-2);go(B[a.e],(la-a.s)*w(a.e),-3);
-  while(Q.length){const [u,c]=pop();if(c>=best)break;if(c>D[u])continue;
+  while(H.n){const [u,c]=H.pop();if(c>=best)break;if(c>D[u])continue;
     if(u===A[b.e]&&c+b.s*w(b.e)<best){best=c+b.s*w(b.e);end=u;bs=0}if(u===B[b.e]&&c+(lb-b.s)*w(b.e)<best){best=c+(lb-b.s)*w(b.e);end=u;bs=lb}
     for(let i=deg[u];i<deg[u+1];i++){const e=adj[i];go(A[e]===u?B[e]:A[e],c+N.len(e)*w(e),e)}}
   if(best===1/0)return null;if(end<0)return[{e:a.e,f:a.s,t:b.s}];
   const r=[{e:b.e,f:bs,t:b.s}];let u=end;while(F[u]>=0){const e=F[u],l=N.len(e),v=A[e]===u?B[e]:A[e];r.push(B[e]===u?{e,f:0,t:l}:{e,f:l,t:0});u=v}
   r.push({e:a.e,f:a.s,t:F[u]===-2?0:la});return r.reverse().filter(q=>Math.abs(q.f-q.t)>.01||q.e===a.e)}
+
+/* carrefour de l'ensemble K le plus proche du point n à pied, sans prendre les voies ban */
+function near(n,ban,K){const D=new Float64Array(N.nk).fill(1/0),H=heap(),go=(u,c)=>{if(c<D[u]){D[u]=c;H.up(c,u)}},w=cost(n.e);go(N.A[n.e],n.s*w);go(N.B[n.e],(N.len(n.e)-n.s)*w);
+  while(H.n){const [u,c]=H.pop();if(c>D[u])continue;if(K.has(u))return u;for(let i=N.deg[u];i<N.deg[u+1];i++){const e=N.adj[i];if(!ban.has(e)&&e!==n.e)go(N.A[e]===u?N.B[e]:N.A[e],c+N.len(e)*cost(e))}}return -1}
+/* deux chemins à la fois, du point n à la boucle : un vers le côté 0, un vers le côté 1 (K : carrefour de la boucle -> coût pour s'y
+   raccorder de chaque côté). On cherche la somme la plus courte (flot de coût minimal) ; une voie prise par les deux compte huit
+   fois au second passage : elle ne sert que faute de mieux. ban : voies à ne pas prendre. Rend [vers le côté 0, vers le côté 1] */
+function pair(n,ban,K){const {nk,ne,A,B,deg,adj}=N,P=nk,T=nk+1,use=new Map(),tie=[-1,-1],l=N.len(n.e),h=new Float64Array(nk+3);
+  const ends=e=>e<ne?[A[e],B[e]]:[P,e===ne?A[n.e]:B[n.e]],w=e=>e<ne?N.len(e)*cost(e):(e===ne?n.s:l-n.s)*cost(n.e);
+  const arcs=(u,f)=>{const go=e=>{if(e===n.e||ban.has(e))return;const [a,b]=ends(e);if(a===b)return;const d=u===a?1:-1,k=(use.get(e)||0)*d;if(k<2)f(d>0?b:a,k<0?-w(e):k?8*w(e):w(e),e)};
+    if(u===P){go(ne);go(ne+1);return}if(u>P){const y=tie[u-T];if(y>=0)f(y,-K.get(y)[u-T],-1);return}
+    for(let i=deg[u];i<deg[u+1];i++)go(adj[i]);if(u===A[n.e])go(ne);if(u===B[n.e])go(ne+1);const k=K.get(u);if(k)for(const t of [0,1])if(tie[t]!==u)f(T+t,k[t],-1)};
+  let seen=-1;for(let q=0;q<2;q++){const D=new Float64Array(nk+3).fill(1/0),F=new Map(),H=heap();let end=-1;D[P]=0;H.up(0,P);
+    while(H.n){const [u,c]=H.pop();if(c>D[u])continue;if(u>P&&u!==seen){end=u;break}arcs(u,(v,k,e)=>{const d=c+Math.max(0,k+h[u]-h[v]);if(d<D[v]-1e-6){D[v]=d;F.set(v,[u,e]);H.up(d,v)}})}
+    if(end<0)return null;for(let i=0;i<nk+3;i++)h[i]+=Math.min(D[i],D[end]);seen=end;
+    for(let v=end;v!==P;){const [u,e]=F.get(v);if(e<0){if(v>P)tie[v-T]=u}else{const d=ends(e)[0]===u?1:-1;use.set(e,(use.get(e)||0)+d)}v=u}}
+  /* les deux chemins, voie par voie */
+  const out=[[],[]],left=[1,1];for(let q=0;q<2;q++){let u=P;const r=[];for(let g=0;g<5000;g++){const t=left[0]&&tie[0]===u?0:left[1]&&tie[1]===u?1:-1;let m=null;for(const [e,k] of use){if(!k)continue;const [a,b]=ends(e);if((k>0?a:b)===u){m=[e,k,k>0?b:a];break}}
+      if(t>=0&&(!m||q===1||tie[1-t]!==u||!left[1-t])){left[t]=0;out[t]=r;break}if(!m)return null;const [e,k,v]=m;use.set(e,k-Math.sign(k));r.push(e<ne?{e,f:k>0?0:N.len(e),t:k>0?N.len(e):0}:{e:n.e,f:n.s,t:e===ne?0:l});u=v}}
+  return left[0]||left[1]?null:{r:out,c:h[T]+h[T+1]}}
 
 /* --- 2. du plan de route au tracé. W : points [lat, lon, façon d'y arriver] : 0 ligne droite, 1 par les chemins, 2 retour qui évite l'aller --- */
 let memo=new Map();
@@ -1604,26 +1625,36 @@ function build(W){const L=[],K=[];if(memo.size>400)memo.clear();const get=(k,f)=
   const pen=new Set();L.forEach(l=>l.runs.forEach(r=>pen.add(r.e)));
   for(let i=1;i<W.length;i++)if(W[i][2]===2){const l=get(key(i)+'|'+K.join(),()=>leg(W[i-1],W[i],2,pen));if(!l)return null;L[i-1]=l}
   return L}
+/* points de passage qui redonnent un tracé existant : chaque tronçon est le plus long que le plus court chemin retrouve
+   (à 15 m près) ; en ligne droite là où aucun chemin n'est connu */
+function way(P){const n=P.length,D=[0];net();for(let i=1;i<n;i++)D.push(D[i-1]+dist(P[i-1],P[i]));
+  const ok=(i,j)=>{const l=leg(P[i],P[j],1),d=D[j]-D[i];if(!l)return false;const q=l.parts.flatMap(p=>p.pts).map(p=>[X(p[1]),Y(p[0])]);let L=0;for(let z=1;z<q.length;z++)L+=Math.hypot(q[z][0]-q[z-1][0],q[z][1]-q[z-1][1]);if(Math.abs(L-d)>Math.max(20,.02*d))return false;
+    for(let c=i,s=Math.max(1,(j-i)/60|0);c<=j;c+=s){const px=X(P[c][1]),py=Y(P[c][0]);let m=1e9;for(let z=1;z<q.length&&m>15;z++){const ax=q[z-1][0]-px,ay=q[z-1][1]-py,dx=q[z][0]-q[z-1][0],dy=q[z][1]-q[z-1][1],l2=dx*dx+dy*dy,u=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;m=Math.min(m,Math.hypot(ax+dx*u,ay+dy*u))}if(m>15)return false}return true};
+  const w=[[P[0][0],P[0][1],1]];let i=0;while(i<n-1){let a=i+1,m=1;if(!ok(i,a))m=0;else if(ok(i,n-1))a=n-1;else{let s=8;while(i+s<n-1&&ok(i,i+s)){a=i+s;s*=2}let b=Math.min(n-1,i+s);while(b-a>1){const c=a+b>>1;ok(i,c)?a=c:b=c}}w.push([P[a][0],P[a][1],m]);i=a}
+  return w}
+const plans=new Map(),plan=t=>{const k=t.id+t.pts[1];if(!plans.has(k))plans.set(k,way(t.pts));return plans.get(k)};
 let Z=null;const alt=(la,lo)=>{const [w,h]=R3.n;Z=Z||D3.grid(R3.h,R3.z,w,h);const u=Math.max(0,Math.min(w-1.001,(lo-W0)/(E0-W0)*(w-1))),v=Math.max(0,Math.min(h-1.001,(N0-la)/(N0-S0)*(h-1))),i=u|0,j=v|0,f=u-i,g=v-j,k=j*w+i;return((Z[k]*(1-f)+Z[k+1]*f)*(1-g)+(Z[k+w]*(1-f)+Z[k+w+1]*f)*g)/4};
 /* accès d'un tracé d'après ses points : suit-il, ou coupe-t-il, une voie à accès limité ? */
 function access(pts){net();const {S,x,y}=N;let r=0;for(const p of pts){const px=X(p[1]),py=Y(p[0]);
   for(const e of N.lim){if(lv(e)<=r)continue;let m=1e9;for(let i=S[e];i<S[e+1]-1;i++){const dx=x[i+1]-x[i],dy=y[i+1]-y[i],t=Math.max(0,Math.min(1,((px-x[i])*dx+(py-y[i])*dy)/(dx*dx+dy*dy||1)));m=Math.min(m,Math.hypot(x[i]+dx*t-px,y[i]+dy*t-py))}
     if(m<12){const s=snap(p[0],p[1]);if(!s.o||lv(s.o.e)===lv(e)||s.o.m>m-2)r=lv(e)}}if(r===2)break}return r}
+/* longueur m, et mètres parcourus deux fois */
+function gauge(L){let m=0,rep=0;const use=new Map();L.forEach(l=>{l.parts.forEach(q=>{if(q.d)m+=dist(q.pts[0],q.pts[1])});l.runs.forEach(r=>{const a=Math.min(r.f,r.t),b=Math.max(r.f,r.t);m+=b-a;(use.get(r.e)||use.set(r.e,[]).get(r.e)).push([a,b])})});
+  use.forEach(u=>{let e=-1;u.sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{rep+=Math.max(0,Math.min(b,e)-a);e=Math.max(e,b)})});return{m,rep}}
 /* mêmes règles que src/build_trails.py : un point tous les 10 m au plus, lissage sur 5 points, seuil de 3 m */
 function stats(L){const pts=[],add=p=>{const q=pts[pts.length-1];if(q){const d=dist(q,p);if(d<.5)return;const k=d/10|0;for(let i=1;i<=k;i++)pts.push([q[0]+(p[0]-q[0])*i/(k+1),q[1]+(p[1]-q[1])*i/(k+1)])}pts.push([p[0],p[1]])},droit=[];
   L.forEach(l=>l.parts.forEach(q=>{const n=pts.length;q.pts.forEach(add);if(q.d)droit.push(...pts.slice(Math.max(0,n-1)))}));
   const D=[0];for(let i=1;i<pts.length;i++)D.push(D[i-1]+dist(pts[i-1],pts[i]));for(const p of pts)p.push(Math.round(alt(p[0],p[1])*10)/10);
   const sm=pts.map((p,i)=>{const a=pts.slice(Math.max(0,i-2),i+3);return a.reduce((s,q)=>s+q[2],0)/a.length});let up=0,down=0,ref=sm[0];for(const v of sm){if(v-ref>3){up+=v-ref;ref=v}else if(ref-v>3){down+=ref-v;ref=v}}
   let slope=0;for(let i=0,j=0;i<pts.length;i++){while(j<pts.length&&D[j]-D[i]<200)j++;if(j===pts.length)break;slope=Math.max(slope,Math.abs(sm[j]-sm[i])/(D[j]-D[i]))}
-  let lim=0,trail=0,net_=0,rep=0;const via=new Map(),use=new Map();
-  L.forEach(l=>l.runs.forEach(r=>{const m=Math.abs(r.t-r.f),nm=N.M[r.e];net_+=m;if(m>1)lim=Math.max(lim,lv(r.e));if(RZ.kinds[N.T[r.e]&15][1])trail+=m;if(nm)via.set(nm,(via.get(nm)||0)+m);(use.get(r.e)||use.set(r.e,[]).get(r.e)).push([Math.min(r.f,r.t),Math.max(r.f,r.t)])}));
-  use.forEach(u=>{let e=-1;u.sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{rep+=Math.max(0,Math.min(b,e)-a);e=Math.max(e,b)})});
+  let lim=0,trail=0,net_=0;const via=new Map(),rep=gauge(L).rep;
+  L.forEach(l=>l.runs.forEach(r=>{const m=Math.abs(r.t-r.f),nm=N.M[r.e];net_+=m;if(m>1)lim=Math.max(lim,lv(r.e));if(RZ.kinds[N.T[r.e]&15][1])trail+=m;if(nm)via.set(nm,(via.get(nm)||0)+m)}));
   if(droit.length&&lim<2)lim=Math.max(lim,access(droit));const T=D[D.length-1]||0;
   return{pts,D,km:Math.round(T/10)/100,up:Math.round(up),down:Math.round(down),max:Math.round(Math.max(...pts.map(p=>p[2]))),slope:Math.round(slope*100),trail:Math.round(100*trail/(T||1)),rep:Math.round(rep),hors:Math.round(Math.max(0,T-net_)),
     acces:lim,via:[...via].filter(v=>v[1]>40).slice(0,9).map(v=>RZ.names[v[0]-1]),top:[...via].sort((a,b)=>b[1]-a[1]).map(v=>RZ.names[v[0]-1])[0]}}
 
 /* --- 3. écran de tracé --- */
-let on=false,W=[],past=[],next=[],mode=1,edit=null,res=null,legs=[],before=null,start='',closed_=0,busy=false;
+let on=false,W=[],past=[],next=[],mode=1,edit=null,src=null,res=null,legs=[],before=null,start='',closed_=0,busy=false;
 const DR='trail-brouillon',tr=$('trc'),st=$('tr-st'),hint=$('tr-h'),pro=$('tr-p'),isLoop=(w=W)=>w.length>2&&same(w[0],w[w.length-1]);
 map.createPane('trace').style.zIndex=410;
 const lo_=o=>L.polyline([],{pane:'trace',interactive:false,lineJoin:'round',lineCap:'round',color:'#d6127e',weight:5,...o}),halo=lo_({color:'#fff',weight:9,opacity:.95}),ln=lo_(),dr=lo_({dashArray:'1 9'}),ap=lo_({dashArray:'5 9',opacity:.6,weight:4}),lay=L.layerGroup([halo,ln,dr,ap]),mk=L.layerGroup();
@@ -1631,7 +1662,7 @@ const ready=()=>new Promise(r=>{if(N&&Z)return r();setTimeout(()=>{net();alt(S0,
 const mpp=()=>40075016*Math.cos(40.8*RAD)/(256*2**map.getZoom());
 function show(ls){const f=d=>ls.flatMap(l=>l.parts.filter(p=>!!p.d===d).map(p=>p.pts));ln.setLatLngs(f(false));dr.setLatLngs(f(true));halo.setLatLngs(f(false))}
 /* recalcule tout pour ce plan ; faux si deux points ne sont pas reliés */
-function put(w,live){const l=build(w);if(!l)return false;res=w.length>1?stats(l):null;show(l);if(!live){W=w;legs=l;marks();try{w.length>1?localStorage.setItem(DR,JSON.stringify({W,mode,edit})):localStorage.removeItem(DR)}catch(e){}}panel();return true}
+function put(w,live){const l=build(w);if(!l)return false;res=w.length>1?stats(l):null;show(l);if(!live){W=w;legs=l;marks();try{w.length>1?localStorage.setItem(DR,JSON.stringify({W,mode,edit,src})):localStorage.removeItem(DR)}catch(e){}}panel();return true}
 function set(w){const o=W;if(!put(w)){toast('Aucun chemin ouvert ne relie ces deux points. Choisissez « Ligne droite » pour passer quand même.',6000);put(o);return false}past.push(o);next=[];panel();placeLabels();return true}
 const undo=()=>{if(!past.length)return;next.push(W);put(past.pop());placeLabels()},redo=()=>{if(!next.length)return;past.push(W);put(next.pop());placeLabels()};
 const tidy=w=>w.filter((p,i)=>!i||!same(p,w[i-1]));/* deux points de suite au même endroit n'en font qu'un */
@@ -1640,7 +1671,39 @@ function add(p){if(!inside(p)){toast('Ce point est en dehors de la carte.',3000)
   if(mode){const m=mpp(),s=snap(p[0],p[1],4*m),tol=Math.max(25,(coarse?34:24)*m);
     if(s.f&&s.f.m<=tol&&(!s.o||s.o.m>s.f.m+8)){toast(lv(s.f.e)===2?`Ce sentier est fermé pour travaux jusqu'en ${CLOSED_UNTIL}.`:'Ce sentier est interdit aux coureurs, ou réservé aux VTT.',5000);return}
     if(!s.o||s.o.m>tol){toast('Pas de chemin connu ici. Touchez un sentier ou une rue, ou choisissez « Ligne droite ».',5000);return}p=s.o.p}
-  p=r6(p);const z=W[W.length-1];if(z&&same(z,p))return;set([...W,[...p,W.length?mode:1]])}
+  p=r6(p);if(isLoop()){const w=through(p);if(w)set(w);return}
+  const z=W[W.length-1];if(z&&same(z,p))return;set([...W,[...p,W.length?mode:1]])}
+/* le tracé fait-il demi-tour entre ces deux tronçons ? */
+const turns=(a,b)=>{const f=l=>l.runs.filter(r=>Math.abs(r.t-r.f)>1),x=a&&f(a).pop(),y=b&&f(b)[0];return !!(x&&y&&x.e===y.e&&(x.t-x.f)*(y.t-y.f)<0)};
+/* point k ajouté pour dévier le tracé : un ancien point voisin, où il faudrait maintenant aller et revenir, est retiré, si cela n'ôte
+   que cet aller-retour. Un demi-tour voulu avant (un sommet en cul-de-sac) reste */
+function tidyNear(w,k,w0,l0){const at=q=>q[0]+','+q[1],keep=new Set(w0.filter((q,i)=>i&&turns(l0[i-1],l0[i])).map(at));let l=build(w);
+  while(l){const g=gauge(l),j=[k-1,k+1].find(j=>j>0&&j<w.length-1&&!keep.has(at(w[j]))&&turns(l[j-1],l[j]));if(j===undefined)break;
+    const v=w.filter((q,i)=>i!==j),n=build(v),h=n&&gauge(n);if(!h||h.rep>g.rep-3||g.m-h.m>2*(g.rep-h.rep)+80){keep.add(at(w[j]));continue}w=v;l=n;if(j<k)k--}return w}
+/* une boucle fermée passe par le point touché, et ne change qu'autour de lui : elle quitte son tracé un peu avant et le rejoint un peu
+   après, là où cela change le moins la boucle, si possible sans revenir sur ses pas */
+function through(p){if(W.some(q=>same(q,p)))return null;const lin=l=>l.parts.flatMap(q=>q.pts);
+  /* le retour qui évite l'aller dépend du reste : on le fixe par des points de passage, pour qu'il ne bouge plus */
+  let w=[W[0]];for(let i=1;i<W.length;i++)W[i][2]===2?w.push(...way(lin(legs[i-1])).slice(1,-1),[W[i][0],W[i][1],1]):w.push(W[i]);
+  let l=build(w);if(!l||Math.abs(gauge(l).m-gauge(legs).m)>60){w=W;l=legs}
+  /* la boucle dépliée : Q [position, tronçon, point] ; V [position, tronçon, carrefour] ; ban : ses voies */
+  const Q=[],V=[],ban=new Set();let T=0;l.forEach((g,k)=>{let u=T+(g.runs.length&&g.parts[0].d?dist(...g.parts[0].pts):0);const knot=(e,s)=>{if(s<.5)V.push([u,k,N.A[e]]);else if(s>N.len(e)-.5)V.push([u,k,N.B[e]])};
+    for(const e of g.runs){if(Math.abs(e.t-e.f)<.5)continue;ban.add(e.e);knot(e.e,e.f);u+=Math.abs(e.t-e.f);knot(e.e,e.t)}lin(g).forEach((q,i,a)=>{if(i)T+=dist(a[i-1],q);Q.push([T,k,q])})});
+  let s0=0,k0=0,d0=1/0;const px=X(p[1]),py=Y(p[0]);for(let i=1;i<Q.length;i++){const a=Q[i-1][2],b=Q[i][2],ax=X(a[1])-px,ay=Y(a[0])-py,dx=X(b[1])-px-ax,dy=Y(b[0])-py-ay,q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/q)):0,m=Math.hypot(ax+dx*t,ay+dy*t);if(m<d0){d0=m;k0=Q[i][1];s0=Q[i-1][0]+(Q[i][0]-Q[i-1][0])*t}}
+  const at=s=>{s=Math.max(0,Math.min(T,s));let i=1;while(i<Q.length-1&&Q[i][0]<s)i++;const [a,,u]=Q[i-1],[b,k,v]=Q[i],t=b>a?Math.max(0,Math.min(1,(s-a)/(b-a))):0;return{k,p:r6([u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t])}};
+  const put_=(m,q=[p])=>tidy([...w.slice(0,k0+1),...q.map(q=>[q[0],q[1],m]),...w.slice(k0+1)]);if(d0<8)return put_(w[k0+1][2]);
+  let a,b,mid;if(!mode){const h=Math.max(40,Math.min(400,d0*.6));a=at(s0-h);b=at(s0+h);mid=[[...p,0],[...b.p,0]]}
+  else{/* s'éloigner du point le long de la boucle coûte autant que marcher ; sauter un point de passage coûte un peu plus */
+    const n=snap(...p).o,seek=(s0,k0)=>{const K=new Map(),J=new Map();for(const [s,k,v] of V){const c=Math.abs(s-s0)+300*Math.abs(k-k0),o=K.get(v)||K.set(v,[1/0,1/0]).get(v),j=J.get(v)||J.set(v,[]).get(v);if(s<=s0+1&&c<o[0]){o[0]=c;j[0]=[s,k]}if(s>=s0-1&&c<o[1]){o[1]=c;j[1]=[s,k]}}
+      const g=pair(n,ban,K);if(!g)return null;const end=i=>{const e=g.r[i][g.r[i].length-1];return J.get(e.t<.5?N.A[e.e]:N.B[e.e])[i]};return{c:g.c,r:g.r,x:end(0),y:end(1)}};
+    /* on s'écarte de part et d'autre du carrefour de la boucle le plus proche, à pied ou à vol d'oiseau */
+    const x0=near(n,ban,new Set(V.map(v=>v[2]))),z=[];for(const v of [...V.filter(v=>v[2]===x0).slice(0,4),[s0,k0]]){const g=seek(v[0],v[1]);if(g)z.push(g)}
+    const g=z.sort((a,b)=>a.c-b.c)[0];if(!g){const o=put_(1);if(build(o))return o;toast('Aucun chemin ouvert ne passe par là. Choisissez « Ligne droite » pour passer quand même.',5000);return null}const {r,x,y}=g;
+    a={k:x[1],p:at(x[0]).p};b={k:y[1],p:at(y[0]).p};const to=(q,z)=>[...way(q.flatMap(k=>along(k.e,k.f,k.t))).slice(1,-1),[...z,1]];mid=[...to(r[0].map(q=>({e:q.e,f:q.t,t:q.f})).reverse(),p),...to(r[1],b.p)]}
+  const o=[...w.slice(0,a.k+1),[...a.p,w[a.k+1][2]],...mid,...w.slice(b.k+1)];
+  /* les deux raccords ne restent que s'ils servent */
+  const len=(x,y)=>{const g=leg(x,y,1);return g?gauge([g]).m:1/0},spare=q=>{const i=o.findIndex(x=>x[0]===q[0]&&x[1]===q[1]);if(i>0&&i<o.length-1&&o[i][2]===1&&o[i+1][2]===1&&Math.abs(len(o[i-1],o[i])+len(o[i],o[i+1])-len(o[i-1],o[i+1]))<2)o.splice(i,1)};
+  spare(a.p);spare(b.p);return tidy(o)}
 const close=()=>{if(W.length>1&&!isLoop()&&set([...W,[W[0][0],W[0][1],mode?2:0]])&&!map.getBounds().contains(area()))view()};
 /* déplacer le point i (celui du départ emporte l'arrivée d'une boucle) ; neuf : l'insérer d'abord */
 function moved(w0,i,ll,neuf){const w=w0.map(x=>[...x]),n=w.length-1,loop=isLoop(w)&&!neuf&&i===0;if(neuf)w.splice(i,0,[0,0,w[i][2]]);
@@ -1648,7 +1711,7 @@ function moved(w0,i,ll,neuf){const w=w0.map(x=>[...x]),n=w.length-1,loop=isLoop(
 function marks(){mk.clearLayers();const s=coarse?44:28,loop=isLoop(),n=W.length-1,ic=c=>L.divIcon({className:'tpt '+c,html:'<i></i>',iconSize:[s,s],iconAnchor:[s/2,s/2]});
   const grab=(m,i,neuf)=>{let base=null,raf=0,last=null;m.on('dragstart',()=>{base=W;busy=true;ap.setLatLngs([]);map.closePopup();mk.eachLayer(q=>q!==m&&q.neuf&&q.setOpacity(0))});
     m.on('drag',()=>{last=m.getLatLng();if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(base)put(moved(base,i,last,neuf),true)})});
-    m.on('dragend',()=>{cancelAnimationFrame(raf);const w=moved(base,i,m.getLatLng(),neuf);base=null;setTimeout(()=>busy=false,60);set(w)})};
+    m.on('dragend',()=>{cancelAnimationFrame(raf);let w=moved(base,i,m.getLatLng(),neuf);if(neuf)w=tidyNear(w,i,base,legs);base=null;setTimeout(()=>busy=false,60);set(w)})};
   W.forEach((w,i)=>{if(loop&&i===n)return;const m=L.marker([w[0],w[1]],{draggable:true,autoPan:true,title:i?`Point ${i+1}`:'Départ',zIndexOffset:i?200:300,icon:ic(i?i===n?'fin':'':'dep')});m.on('click',()=>menu(i));grab(m,i);mk.addLayer(m)});
   /* poignées au milieu des tronçons assez longs : on tire dessus pour faire passer le tracé ailleurs */
   legs.forEach((l,k)=>{const P=l.parts.flatMap(q=>q.pts),D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+dist(P[i-1],P[i]));const T=D[D.length-1];if(T/mpp()<(coarse?130:90))return;const i=Math.max(1,D.findIndex(d=>d>=T/2)),f=(T/2-D[i-1])/((D[i]-D[i-1])||1),q=[P[i-1][0]+(P[i][0]-P[i-1][0])*f,P[i-1][1]+(P[i][1]-P[i-1][1])*f];
@@ -1669,20 +1732,21 @@ let hv=0;if(!coarse){map.on('mousemove',e=>{if(!on||hv||busy)return;hv=requestAn
 function panel(){const n=W.length,r=res,loop=isLoop();$('tr-u').disabled=!past.length;$('tr-r').disabled=!next.length;$('tr-b').disabled=n<2||loop;$('tr-s').disabled=!r||r.km<.1;$('tr-m1').setAttribute('aria-pressed',mode>0);$('tr-m0').setAttribute('aria-pressed',!mode);
   st.innerHTML=r?`<b>${fd(r.km)}</b><span>D+ <b>${fe(r.up)}</b></span><span>Durée <b>≈ ${fh(r)}</b></span><span class="gd">D− <b>${fe(r.down)}</b></span><span class="gd">Sentier <b>${r.trail} %</b></span>`:`<b>${edit?'Modifier l’itinéraire':'Nouvel itinéraire'}</b>`;
   hint.innerHTML=r&&r.acces?`<span class="tag${r.acces>1?' shut':''}">Passe par ${r.acces>1?`une zone fermée pour travaux jusqu'en ${CLOSED_UNTIL}`:'la route de City Creek : ouverte le week-end et les jours fériés seulement'}</span>`:n<1?'Touchez la carte pour placer le départ.':n<2?`Le départ est placé. ${coarse?'Touchez':'Cliquez sur'} un sentier ou une rue : le tracé suit les chemins. Pour partir d’ailleurs, faites glisser le départ.`
-    :r.rep>150?`${fd(r.rep/1000)} parcouru${r.rep/(unit==='km'?1000:1609)>=2?'s':''} deux fois.${loop?' Tirez un rond clair du tracé pour passer ailleurs.':''}`:loop?'Boucle fermée. Tirez un point pour ajuster le tracé, ou enregistrez-la.':`${coarse?'Touchez':'Cliquez'} pour continuer. Un point se déplace en le tirant, s’enlève en ${coarse?'le touchant':'cliquant dessus'}.`;
+    :r.rep>150?`${fd(r.rep/1000)} parcouru${r.rep/(unit==='km'?1000:1609)>=2?'s':''} deux fois.${loop?` ${coarse?'Touchez':'Cliquez sur'} un autre sentier pour passer ailleurs.`:''}`:loop?`${coarse?'Touchez':'Cliquez sur'} un sentier pour y faire passer la boucle. Un point se déplace en le tirant, s’enlève en ${coarse?'le touchant':'cliquant dessus'}.`:`${coarse?'Touchez':'Cliquez'} pour continuer. Un point se déplace en le tirant, s’enlève en ${coarse?'le touchant':'cliquant dessus'}.`;
   pro.style.display=r?'':'none';if(!r)return;const w=pro.clientWidth,h=pro.clientHeight,z=r.pts.map(p=>p[2]),a=Math.min(...z)-15,b=Math.max(...z)+15,T=r.D[r.D.length-1]||1,s=Math.max(1,r.pts.length/w/2|0),P=[];for(let i=0;i<z.length;i+=s)P.push((r.D[i]/T*w).toFixed(1)+','+(h-1-(z[i]-a)/(b-a)*(h-3)).toFixed(1));P.push(w+','+(h-1-(z[z.length-1]-a)/(b-a)*(h-3)).toFixed(1));
   pro.innerHTML=`<polygon points="0,${h} ${P.join(' ')} ${w},${h}"/><polyline points="${P.join(' ')}"/><text x="2" y="11">${fe(r.max)}</text>`}
 new ResizeObserver(()=>on&&res&&panel()).observe(pro);
 
-async function enter(rec,draft){if(on)return;on=true;if(D3.on)D3.leave();big(false);more(false);map.closePopup();before=sel;sel=null;hot=null;edit=rec?rec.id:null;W=[];legs=[];past=[];next=[];res=null;mode=draft?draft.mode:1;
+/* rec : itinéraire à modifier ; draft : tracé interrompu ; t : boucle proposée, dont on modifie une copie */
+async function enter(rec,draft,t){if(on)return;on=true;if(D3.on)D3.leave();big(false);more(false);map.closePopup();before=sel;sel=null;hot=null;edit=rec?rec.id:null;src=t?t.name:draft&&draft.src||null;W=[];legs=[];past=[];next=[];res=null;mode=draft?draft.mode:1;
   document.body.classList.add('trace');tr.hidden=false;map.invalidateSize({animate:false});cursor(null);layers();decorate();track();map.doubleClickZoom.disable();lay.addTo(map);mk.addTo(map);panel();
   if(!rec&&!draft&&map.getZoom()<13.5&&HOME)map.setView(HOME,14,{animate:false});
-  if(!N)hint.textContent='Préparation des sentiers…';await ready();if(!on)return;
-  let w=draft?draft.W:rec?rec.wps:[];if(rec&&!draft&&rev.has(rec.id))w=w.map((_,i)=>{const k=w.length-1-i;return[w[k][0],w[k][1],i?w[k+1][2]:1]});
+  if(!N||t)hint.textContent='Préparation des sentiers…';if(t){map.fitBounds(BB[t.id],{padding:[40,40],animate:false});await new Promise(r=>setTimeout(r,30))}await ready();if(!on)return;
+  let w=draft?draft.W:rec?rec.wps:t?plan(t):[];if(rec&&!draft&&rev.has(rec.id))w=w.map((_,i)=>{const k=w.length-1-i;return[w[k][0],w[k][1],i?w[k+1][2]:1]});
   if(!w.length&&HOME){const s=snap(...HOME).o;if(s&&s.m<300)w=[[...r6(s.p),1]]}
   /* les sentiers ont pu changer depuis : un point qui n'est plus relié est rejoint en ligne droite */
   if(!put(w)){for(let i=1;i<w.length;i++)if(!build(w.slice(i-1,i+1)))w[i]=[w[i][0],w[i][1],0];put(w)}
-  start=JSON.stringify(W);if(draft)start='';if(rec||draft)view();placeLabels()}
+  start=JSON.stringify(W);if(draft)start='';if(rec||draft||t)view();if(t)toast('Vous modifiez une copie : la boucle d’origine ne change pas.',5000);placeLabels()}
 const area=()=>L.latLngBounds(res.pts.map(p=>[p[0],p[1]])),view=()=>{if(res)map.fitBounds(area(),{padding:[40,40],animate:false})};
 function leave(id){if(!on)return;on=false;map.closePopup();lay.remove();mk.remove();ap.setLatLngs([]);map.doubleClickZoom.enable();document.body.classList.remove('trace');tr.hidden=true;try{localStorage.removeItem(DR)}catch(e){}map.invalidateSize({animate:false});const g=id||before;select(g&&TRAILS.some(t=>t.id===g)?g:null,!!id)}
 /* fenêtre de confirmation */
@@ -1695,7 +1759,7 @@ document.addEventListener('keydown',e=>{if(!on||document.querySelector('dialog[o
 /* demande un nom ; rend null si on annule */
 const name=(t,v,p)=>new Promise(r=>{const d=$('nomd'),i=$('nom');$('nom-t').textContent=t;$('nom-p').textContent=p||'';i.value=v;let ok=null;d.onclose=()=>r(ok);$('nom-f').onsubmit=e=>{e.preventDefault();const n=i.value.replace(/\s+/g,' ').trim();if(!n){i.focus();return}ok=n;d.close()};$('nom-x').onclick=()=>d.close();d.showModal();i.focus();i.select()});
 const free=n=>{let k=n,i=2;while(mesR.some(r=>r.nom===k))k=n+' '+i++;return k};
-async function save_(){if(!res||document.querySelector('dialog[open]'))return;const loop=isLoop(),old=edit&&mesR.find(r=>r.id===edit),r=res,tour=loop&&r.rep<r.km*300,v=old?old.nom:free(r.top?(tour?'Boucle ':'')+r.top.replace(/ Trail\b.*/,''):tour?'Ma boucle':'Mon itinéraire');
+async function save_(){if(!res||document.querySelector('dialog[open]'))return;const loop=isLoop(),old=edit&&mesR.find(r=>r.id===edit),r=res,tour=loop&&r.rep<r.km*300,v=old?old.nom:src?free(src+', variante'):free(r.top?(tour?'Boucle ':'')+r.top.replace(/ Trail\b.*/,''):tour?'Ma boucle':'Mon itinéraire');
   const n=await name(old?'Enregistrer les changements':"Enregistrer l'itinéraire",v,`${fd(r.km)}, D+ ${fe(r.up)}${tour?', boucle':loop?', aller-retour':''}`);if(!n)return;
   let a=0,b=0,c=0;const cp=r.pts.flatMap(p=>{const q=[Math.round(p[0]*1e6),Math.round(p[1]*1e6),Math.round(p[2]*10)],o=[q[0]-a,q[1]-b,q[2]-c];[a,b,c]=q;return o});
   const col=old?old.color:MC.map(k=>[mesR.filter(q=>q.color===k).length,k]).sort((x,y)=>x[0]-y[0])[0][1],rec={id:old?old.id:'trace-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),nom:n,date:old?old.date:Date.now(),maj:Date.now(),v:RZ.v,color:col,wps:W,tr:cp};
@@ -1725,17 +1789,21 @@ async function sync(){const b=await base();if(!b)return;const s=await b.db.colle
   const ch=merge(L,r=>!r.att);for(const r of mesR)if(r.att)await send(b,r).catch(()=>{});
   write();if(ch){const w=!sel&&!on&&store.sel&&mesR.some(r=>r.id===store.sel)&&!hash;render();if(w)select(store.sel);else if(!on)select(sel)}}
 
-async function act(k,id){const r=mesR.find(q=>q.id===id),t=TRAILS.find(q=>q.id===id);if(!r)return;
+async function act(k,id){const r=mesR.find(q=>q.id===id),t=TRAILS.find(q=>q.id===id);if(k==='edit'&&t&&!r&&t.access!=='closed')enter(null,null,t);if(!r)return;
   if(k==='edit')enter(r);
   else if(k==='nom'){const n=await name("Renommer l'itinéraire",r.nom);if(!n||n===r.nom)return;r.nom=t.name=n;r.maj=Date.now();render();drawProf();if(!await keep(r))toast("Cet appareil n'a pas pu garder le nouveau nom.")}
   else if(await ask('Supprimer cet itinéraire ?',`« ${r.nom} », ${fd(r.km)}. Il ne pourra pas être retrouvé.`,'Supprimer','Garder')){out(id);rev.delete(id);if(flt==='mien'&&!mesR.length)flt='all';render();select(null);forget(id);toast('Itinéraire supprimé.',3000)}}
-$('tracer').onclick=()=>enter();const tb=ctl('topright','trb');tb.title='Tracer un itinéraire';tb.setAttribute('aria-label',tb.title);tb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg>';tb.onclick=()=>enter();
+$('tracer').onclick=()=>enter();const tb=ctl('topright','trb');tb.title='Tracer ou modifier un itinéraire';tb.setAttribute('aria-label',tb.title);tb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/></svg>';
+/* le crayon de la carte : si un parcours est affiché, le modifier ou en tracer un autre */
+tb.onclick=()=>{const t=TRAILS.find(q=>q.id===sel);if(!t||t.access==='closed')return enter();$('pick-t').textContent='Tracer';
+  $('pick-l').innerHTML=`<button data-tr="edit"><i style="background:${t.color}"></i><em>Modifier « ${esc(t.name)} »</em></button><button data-tr="new"><i class="plus"></i><em>Nouvel itinéraire</em></button>`;$('pick').showModal()};
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;$('pick').close();b.dataset.tr==='edit'?act('edit',sel):enter()});
 /* une fois la page prête : reprendre un tracé interrompu, revoir l'accès des itinéraires si les données ont changé */
 function boot(){let d=null;try{d=JSON.parse(localStorage.getItem(DR)||'null')}catch(e){}
-  if(d&&Array.isArray(d.W)&&d.W.length>1&&d.W.every(w=>Array.isArray(w)&&w.length===3&&w.every(Number.isFinite)&&inside(w))){enter(mesR.find(r=>r.id===d.edit)||null,{W:d.W,mode:d.mode?1:0});toast('Votre tracé en cours est toujours là.',4000)}
+  if(d&&Array.isArray(d.W)&&d.W.length>1&&d.W.every(w=>Array.isArray(w)&&w.length===3&&w.every(Number.isFinite)&&inside(w))){enter(mesR.find(r=>r.id===d.edit)||null,{W:d.W,mode:d.mode?1:0,src:typeof d.src==='string'?d.src:null});toast('Votre tracé en cours est toujours là.',4000)}
   const old=mesR.filter(r=>r.v!==RZ.v);if(old.length)setTimeout(()=>{for(const r of old){const t=TRAILS.find(q=>q.id===r.id);if(!t)continue;r.acces=access(t.pts);r.v=RZ.v;t.access=ACC[r.acces]}write();render()},800);
   if(inClaude)sync().catch(()=>{})}
-return{get on(){return on},get t(){return{pts:res?res.pts:W.length?W:[[0,0]]}},clic,quit,act,boot,redraw:()=>{if(on){map.invalidateSize({animate:false});marks();panel()}},_:{net,snap,path,leg,build,stats,alt,access}}
+return{get on(){return on},get t(){return{pts:res?res.pts:W.length?W:[[0,0]]}},clic,quit,act,boot,redraw:()=>{if(on){map.invalidateSize({animate:false});marks();panel()}},_:{net,snap,path,leg,build,stats,alt,access,plan,through:(w,p)=>{const o=[W,legs,mode];W=w;legs=build(w);mode=1;const r=through(p);[W,legs,mode]=o;return r}}}
 })();
 /* « Ma position » : seulement hors de la visionneuse Claude (qui refuse la localisation) et en contexte sûr */
 /* où l'on est sur la boucle choisie : distance parcourue, reste, écart à la trace */
