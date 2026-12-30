@@ -829,7 +829,7 @@ body.trace{grid-template-columns:minmax(0,1fr)}body.trace aside,body.trace #prof
       <select id="pace"><option value="5">Marche rapide</option><option value="7">Trail tranquille</option><option value="9">Trail soutenu</option><option value="12">Trail rapide</option></select>
       <h3 id="h-unit">Unités</h3><div class="seg" role="group" aria-labelledby="h-unit"><button id="u-km" aria-pressed="true">km</button><button id="u-mi" aria-pressed="false">mi</button></div>
       <h3>Toutes les boucles ouvertes</h3><button class="btn ghost" id="all">Tout télécharger en un GPX</button>
-      <p style="margin:14px 0 0;font-size:13px;line-height:1.4">Carte : © OpenStreetMap, relief USGS. Photos de la vue 3D : contient des données Copernicus Sentinel modifiées (2023 et 2026). « Vivre l’expérience » : three.js, arbres ez-tree, textures de roche et de terre Babylon.js Assets (CC BY 4.0, modifiées), écorces et asphalte Poly Haven et texturecan.</p>
+      <p style="margin:14px 0 0;font-size:13px;line-height:1.4">Carte : © OpenStreetMap, relief USGS. Photos de la vue 3D : contient des données Copernicus Sentinel modifiées (2023 et 2026). « Vivre l’expérience » : three.js, arbres ez-tree, textures de roche et de terre Babylon.js Assets (CC BY 4.0, modifiées), écorces et asphalte Poly Haven et texturecan, coureurs MakeHuman et CMU Motion Capture Database.</p>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filtres">
       <button data-f="today" aria-pressed="false">Ouvertes aujourd'hui</button>
@@ -1169,7 +1169,7 @@ const vLoad=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.
 async function vivre(id,b){const t=TRAILS.find(x=>x.id===id);if(b.getAttribute('aria-busy')==='true')return;
   if(!window.DecompressionStream||!document.createElement('canvas').getContext('webgl2')){toast('Ce navigateur ne sait pas afficher cette vue. Mettez-le à jour, ou essayez avec Chrome.',9000);return}
   b.setAttribute('aria-busy','true');const lb=b.lastChild,tx=lb.textContent;lb.textContent='Chargement…';
-  try{await(vCode=vCode||Promise.all(['donnees.js','vivre.js'].map(f=>vLoad(VDIR+f+'?v=1cbb6c3d34').catch(()=>vLoad(VDIR+f)))))}
+  try{await(vCode=vCode||Promise.all(['donnees.js','vivre.js'].map(f=>vLoad(VDIR+f+'?v=1251cc9ab6').catch(()=>vLoad(VDIR+f)))))}
   catch(e){vCode=null;toast('« Vivre l’expérience » a besoin d’une connexion. Vérifiez le réseau, puis réessayez.',9000);return}
   finally{b.removeAttribute('aria-busy');lb.textContent=tx}
   /* le bouton retour du téléphone ferme la vue */
