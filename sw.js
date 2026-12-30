@@ -1,6 +1,6 @@
 /* Hors ligne pour la version en ligne : la page est gardée sur l'appareil.
-   Réseau d'abord (3 s au plus), copie gardée sinon. d2648dbee71d change à chaque build. */
-const CACHE = 'boucles-d2648dbee71d', FONTS = 'boucles-fonts';
+   Réseau d'abord (3 s au plus), copie gardée sinon. 5e553d2b551b change à chaque build. */
+const CACHE = 'boucles-5e553d2b551b', FONTS = 'boucles-fonts';
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
