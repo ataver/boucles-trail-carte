@@ -1,6 +1,6 @@
 /* Hors ligne pour la version en ligne : la page est gardée sur l'appareil.
-   Réseau d'abord (3 s au plus), copie gardée sinon. 76ccb05dc4e4 change à chaque build. */
-const CACHE = 'boucles-76ccb05dc4e4', FONTS = 'boucles-fonts';
+   Réseau d'abord (3 s au plus), copie gardée sinon. de5ba5b4d4f0 change à chaque build. */
+const CACHE = 'boucles-de5ba5b4d4f0', FONTS = 'boucles-fonts';
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
@@ -21,5 +21,6 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
     e.respondWith(caches.open(FONTS).then(async c => (await c.match(q)) || fetch(q).then(r => { c.put(q, r.clone()); return r; }))); return;
   }
+  if (u.pathname.includes('/film/')) return;        // le film : lu directement en ligne, par morceaux, jamais gardé
   if (u.origin === location.origin) e.respondWith(caches.match(q).then(r => r || fetch(q)));
 });

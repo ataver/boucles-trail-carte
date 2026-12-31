@@ -681,10 +681,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);height:100vh;overflow:hidden}
 aside{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);overflow:hidden}
-header{padding:18px 20px 10px}
+header{padding:18px 12px 10px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}header h1{grid-column:1/-1}
+#film{white-space:nowrap}#film svg{width:12px;height:14px;flex:none}
+/* la salle de projection : tout noir, le film au milieu, ce qu'il faut savoir dessous */
+#cine{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;background:#050608;color:#ecebe7;color-scheme:dark}#cine::backdrop{background:#050608}
+.salle{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:max(14px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom))}
+#cine video{display:block;width:min(100%,calc((100dvh - 130px)*2.388));aspect-ratio:1920/804;margin:0 auto;background:#000}
+.sous{width:min(100%,1240px);margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.sous h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}.sous p{margin:0;font-size:15px}.sous #cine-t{flex:1 1 210px}.sous .pact{margin:0}
+#cine .btn{min-height:44px;background:#ecebe7;color:#13242e;border-color:#ecebe7}#cine .btn.ghost{background:none;color:#ecebe7;border-color:#7b828b}
+.sous details{flex:1 1 100%;color:#b9bcc2}.sous summary{cursor:pointer;min-height:44px;display:flex;align-items:center;width:max-content;color:#ecebe7;font-size:14px;font-weight:600}.sous details p{font-size:13px;max-width:75ch}.sous a{color:#ecebe7}#cine-m{flex:1 1 100%;color:#ffb3a8}#cine-m:empty{display:none}
+#cine summary:focus-visible{outline:3px solid var(--route);outline-offset:2px}
 #side{flex:1;overflow-y:auto;overscroll-behavior:contain}
 h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800;text-wrap:balance}
-.home{color:var(--mute);font-size:14px;margin:0}
+.home{color:var(--mute);font-size:14px;line-height:1.35;margin:0;text-wrap:balance}
 .ctl{position:sticky;top:0;z-index:4;background:var(--bg);padding:0 12px 8px}
 .bar{display:flex;gap:8px;align-items:center}.bar select{flex:1}
 .chips{display:flex;gap:6px;padding:8px 0 0}
@@ -778,14 +788,15 @@ body.trace{grid-template-columns:minmax(0,1fr)}body.trace aside,body.trace #prof
 #z3,#north,#map.v3 .leaflet-control-zoom,#map.v3 .leaflet-control-scale{display:none}#map.v3 #v3,#map.v3 #z3{display:block}#map.v3 #north{display:grid}
 /* téléphone tenu droit : carte collée en haut, liste dessous */
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px){body{display:flex;flex-direction:column;height:auto;min-height:100%;overflow:visible}
- aside{display:contents}header{order:0;padding:12px 16px 8px}h1{font-size:22px;margin:0}.home{font-size:13px}
+ aside{display:contents}header{order:0;padding:12px 12px 8px 16px;gap:2px 12px}h1{font-size:22px;margin:0}.home{font-size:13px}
  main{order:1;position:sticky;top:0;z-index:5;height:38vh;height:38svh;min-height:230px;box-shadow:0 4px 14px #0003}main:has(#prof:not(.none)){height:44vh;height:44svh}
  main:has(#map.v3){height:48vh;height:48svh}main:has(#map.v3):has(#prof:not(.none)){height:58vh;height:58svh}
  #side{order:2;overflow:visible;flex:none;padding-top:10px}.ctl{position:static}.chips{justify-content:space-between;gap:4px}.chips button{padding:0 10px}
  .item{scroll-margin:calc(max(44svh,230px) + 8px) 0 0}body:has(#map.v3) .item{scroll-margin-top:calc(58svh + 8px)}
  #prof{height:104px;padding:6px 12px}#prof .fig{inset:26px 12px 4px}}
 /* téléphone couché : tout le panneau défile, carte à droite */
-@media (max-height:500px) and (orientation:landscape){body{grid-template-columns:minmax(270px,42%) minmax(0,1fr)}aside{overflow-y:auto}header{padding:8px 12px 6px}h1{font-size:19px}.home{display:none}
+@media (max-height:500px) and (orientation:landscape){body{grid-template-columns:minmax(270px,42%) minmax(0,1fr)}aside{overflow-y:auto}header{padding:8px 12px 6px;grid-template-columns:1fr;gap:6px}h1{font-size:19px}.home{display:none}#film{justify-self:start}
+ #cine video{width:min(100%,calc((100dvh - 92px)*2.388))}.salle{gap:10px}
  #side{overflow:visible;flex:none}.ctl{position:static}.item{scroll-margin:6px 0}#prof{height:88px;padding:4px 12px}#prof .fig{inset:24px 12px 2px}}
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:501px),(max-height:500px) and (orientation:landscape){.chips button,#more .opts button,.btn,.seg button,.bar select,.item summary{min-height:44px}
  .item .dl,.item .vivre{grid-column:1/-1}.item .dl{gap:6px}.item .dl .btn{flex:1 1 auto;padding:0 8px;font-size:14px;justify-content:center;text-align:center}.item[aria-current=true] .dl:has([data-send=autre]){display:grid;grid-template-columns:1fr 1fr}
@@ -803,6 +814,7 @@ body.trace{grid-template-columns:minmax(0,1fr)}body.trace aside,body.trace #prof
   <header>
     <h1>Boucles trail dans les Avenues</h1>
     <p class="home">Départ et arrivée : les Avenues, Salt Lake City.</p>
+    <button class="btn" id="film" aria-haspopup="dialog"><svg viewBox="0 0 20 24" fill="currentColor" aria-hidden="true"><path d="M2 2v20L18.5 12z"/></svg>Voir le film</button>
   </header>
   <div id="side">
   <details class="note" id="note"><summary>Avant de partir : fermetures et hiver</summary><ul>
@@ -850,6 +862,13 @@ body.trace{grid-template-columns:minmax(0,1fr)}body.trace aside,body.trace #prof
     <ol id="polar-s"></ol>
     <p class="lbl" id="polar-n"></p>
     <div class="pact"><a class="btn" id="polar-o" target="_blank" rel="noopener"></a><button class="btn ghost" id="polar-x">Fermer</button></div>
+  </div></dialog>
+  <dialog id="cine" aria-labelledby="cine-h" aria-describedby="cine-t"><div class="salle">
+    <video id="cine-v" controls playsinline preload="none"></video>
+    <div class="sous"><h2 id="cine-h">180</h2><p id="cine-t">Court métrage, 2 minutes. Mettez le son. Flashs lumineux vers la fin.</p>
+      <div class="pact"><button class="btn ghost" id="cine-p">Plein écran</button><button class="btn" id="cine-x">Fermer</button></div>
+      <p id="cine-m" role="status"></p>
+      <details><summary>Générique</summary><p>Chaque image est calculée par du code avec Blender (moteur Cycles) ; la musique et les bruits aussi. Voix de synthèse : ElevenLabs (<a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>). Relief : USGS. Rues et lumières de la ville : © les contributeurs d’OpenStreetMap. Textures : Poly Haven. Silhouettes : Microsoft Rocketbox. Foulées : mocap.cs.cmu.edu, base créée avec le financement NSF EIA-0196217. Lune : carte de la sonde LRO, NASA. Musique d’après « Ce n’est qu’un au revoir », air traditionnel.</p></details></div>
   </div></dialog>
   <dialog id="pick" aria-labelledby="pick-t"><div class="pbox"><h2 id="pick-t"></h2><div class="pop" id="pick-l"></div><div class="pact"><button class="btn ghost" id="pick-x">Annuler</button></div></div></dialog>
   <dialog id="nomd" aria-labelledby="nom-t"><form class="pbox" id="nom-f"><h2 id="nom-t"></h2><p id="nom-p"></p><label for="nom">Nom</label><input id="nom" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"><div class="pact"><button class="btn" type="submit">Enregistrer</button><button class="btn ghost" type="button" id="nom-x">Annuler</button></div></form></dialog>
@@ -1178,6 +1197,18 @@ async function vivre(id,b){const t=TRAILS.find(x=>x.id===id);if(b.getAttribute('
   const done=p=>{store.vivre=p;save();removeEventListener('popstate',back);if(pushed){pushed=false;history.back()}};
   s={fermer:()=>Vivre.session&&Vivre.session.fermer()};
   Vivre.ouvrir({trail:t,nom:tname(t),km:t.km,base:VDIR,bounds:BOUNDS,vec:V,r3:R3,photo:PHOTO,modele:MODELE,peaks:PEAKS,petit:phone(),prefs:store.vivre||{},fin:done,souci:m=>toast(m,9000)}).catch(e=>{console.error(e);toast('La vue n’a pas pu s’ouvrir sur cet appareil.',9000)})}
+/* le film « 180 » : chargé seulement quand on le demande ; l'image la plus fine (AV1) si l'appareil la lit sans saccade, sinon H.264 */
+{const FILM=location.protocol==='file:'?'https://ataver.github.io/boucles-trail-carte/film/':'film/',v=$('cine-v'),d=$('cine'),src=n=>FILM+n+'?v=8f2760a2b8',AV1='video/mp4; codecs="av01.0.08M.10"';let fin=false,pushed=false;
+if(inClaude)$('film').hidden=true;/* la visionneuse claude.ai bloque les vidéos venues d'ailleurs */
+if(navigator.mediaCapabilities&&v.canPlayType(AV1))navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:AV1,width:1920,height:804,bitrate:2000000,framerate:24}}).then(i=>{fin=i.supported&&i.smooth}).catch(()=>{});
+const lance=()=>{const r=v.play();if(r)r.catch(()=>{})},back=()=>{pushed=false;d.close()};
+$('film').onclick=()=>{$('cine-m').textContent='';v.poster=src('affiche.jpg');v.src=src(fin?'film-fin.mp4':'film.mp4');d.showModal();v.focus();lance();
+  if(!APP)try{history.pushState({film:1},'');pushed=true;addEventListener('popstate',back,{once:true})}catch(e){}};/* le bouton retour du téléphone ferme le film */
+d.addEventListener('close',()=>{v.pause();v.removeAttribute('src');v.load();removeEventListener('popstate',back);if(pushed){pushed=false;history.back()}$('film').focus({preventScroll:true})});
+v.addEventListener('error',()=>{if(!d.open||!v.getAttribute('src'))return;if(v.src.includes('film-fin')){fin=false;const t=v.currentTime;v.src=src('film.mp4');v.currentTime=t;lance();return}
+  $('cine-m').textContent='Le film a besoin d’une connexion. Vérifiez le réseau, puis rouvrez-le.'});
+$('cine-x').onclick=()=>d.close();
+$('cine-p').onclick=()=>{const r=v.requestFullscreen?v.requestFullscreen():v.webkitEnterFullscreen&&v.webkitEnterFullscreen();if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});if(v.paused)lance()}}
 /* inverser une boucle : seule sa fiche est réécrite, la liste ne bouge pas */
 function flip(id){const t=TRAILS.find(x=>x.id===id);rev.has(id)?rev.delete(id):rev.add(id);turn(t);delete CUM[id];EK[id].reverse();lastI=null;save();D3&&D3.stale();
   const el=document.querySelector(`.item[data-id="${id}"]`),op=el.querySelector('details').open;el.outerHTML=card(t);
